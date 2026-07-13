@@ -108,10 +108,15 @@ export type Action =
   | { t: 'TO_LOBBY' }
 
 /** Who is submitting the action. host=true marks host-originated automation
- *  (bot moves, timeouts, presence) which bypasses per-player ownership checks. */
+ *  (bot moves, timeouts, presence) which bypasses per-player ownership checks.
+ *  hostDevice=true marks a user action from the acting host's device — it
+ *  gains admin-like powers (convert/kick/rematch) but NOT ownership bypass,
+ *  so a migrated host can unstick a game without being able to move other
+ *  players' tokens. */
 export interface Actor {
   pid: string
   host?: boolean
+  hostDevice?: boolean
 }
 
 // ---------------------------------------------------------------------------

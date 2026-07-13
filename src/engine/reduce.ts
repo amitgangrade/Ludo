@@ -100,7 +100,8 @@ function seatOf(room: RoomState, pid: string): number {
   return room.seats.findIndex((s) => s.pid === pid)
 }
 
-const isAdminLike = (room: RoomState, by: Actor) => by.host === true || by.pid === room.adminPid
+const isAdminLike = (room: RoomState, by: Actor) =>
+  by.host === true || by.hostDevice === true || by.pid === room.adminPid
 
 export function reduce(prev: RoomState, action: Action, by: Actor): ReduceResult {
   const rej = (reason: string): ReduceResult => ({ room: prev, events: [], ok: false, reason })
