@@ -144,14 +144,25 @@ const MEDALS = ['🥇', '🥈', '🥉', '4️⃣']
 async function playEvent(ev: GameEvent, r: RoomState) {
   const mine = ev !== null && 'seat' in ev && ev.seat === mySeat.value
   switch (ev.e) {
-    case 'rolled':
+    case 'rolled': {
+      // Slot-machine tumble: rapid random faces that decelerate, then the
+      // real value lands with a thump (and a sparkle when it's a 6).
       dieRolling.value = true
-      sound.roll()
-      await sleep(520)
+      const flips = 8
+      for (let i = 0; i < flips; i++) {
+        let face = dieFace.value
+        while (face === dieFace.value) face = 1 + Math.floor(Math.random() * 6)
+        dieFace.value = face
+        sound.diceTick()
+        await sleep(52 + i * 14)
+      }
       dieFace.value = ev.die
       dieRolling.value = false
-      await sleep(180)
+      sound.diceLand(ev.die === 6)
+      if (ev.die === 6 && ev.seat === mySeat.value) haptics.tap()
+      await sleep(240)
       break
+    }
     case 'spawned':
       setToken(ev.token, 0)
       sound.spawn()
@@ -237,4 +248,44 @@ async function playEvent(ev: GameEvent, r: RoomState) {
 // Keep the screen awake while a game is actually running.
 effect(() => {
   keepAwake(view.value === 'room' && room.value?.phase === 'playing')
+})
+
+// Turn nudges: if it's my turn and I haven't acted, re-chime after 10s (twice
+// max per turn state) so a player who isn't watching the screen gets pinged.
+// The clock restarts whenever the actionable state changes (e.g. after the
+// roll, when a move is now due).
+let nudgeTimer: ReturnType<typeof setInterval> | null = null
+let nudgeKey = ''
+
+effect(() => {
+  const r = room.value
+  const g = r?.game
+  const seat = mySeat.value
+  const actionable =
+    !!r &&
+    !!g &&
+    r.phase === 'playing' &&
+    !g.over &&
+    !g.paused &&
+    seat >= 0 &&
+    g.turn.seat === seat &&
+    r.seats[seat].controller === 'human'
+  const key = actionable ? `${g!.turn.seat}|${g!.turn.phase}|${g!.turn.die}` : ''
+  if (key === nudgeKey) return
+  nudgeKey = key
+  if (nudgeTimer) {
+    clearInterval(nudgeTimer)
+    nudgeTimer = null
+  }
+  if (!actionable) return
+  let count = 0
+  nudgeTimer = setInterval(() => {
+    if (++count > 2 && nudgeTimer) {
+      clearInterval(nudgeTimer)
+      nudgeTimer = null
+      return
+    }
+    sound.nudge()
+    haptics.turn()
+  }, 10000)
 })

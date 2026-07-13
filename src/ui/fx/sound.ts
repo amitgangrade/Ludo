@@ -67,10 +67,19 @@ function noise(ms: number, vol = 0.1, delay = 0) {
 }
 
 export const sound = {
-  roll() {
-    noise(50, 0.12)
-    noise(45, 0.1, 0.09)
-    noise(60, 0.14, 0.19)
+  /** One rattle tick per die-face flip during the tumble. */
+  diceTick() {
+    noise(24, 0.09)
+    tone(950, 26, { type: 'square', vol: 0.028 })
+  },
+  /** The die settles. A 6 gets a celebratory sparkle. */
+  diceLand(six: boolean) {
+    tone(190, 130, { type: 'sine', vol: 0.2, slide: 95 })
+    noise(60, 0.08)
+    if (six) {
+      tone(1050, 130, { type: 'triangle', vol: 0.14, delay: 0.06 })
+      tone(1580, 220, { type: 'triangle', vol: 0.12, delay: 0.16 })
+    }
   },
   hop() {
     tone(340, 70, { type: 'square', vol: 0.05, slide: 420 })
@@ -90,8 +99,17 @@ export const sound = {
     const notes = [523, 659, 784, 1047]
     notes.forEach((f, i) => tone(f, 220, { type: 'triangle', vol: 0.16, delay: i * 0.14 }))
   },
+  /** "Your turn!" — bright ascending chime, loud enough to notice when the
+   *  phone is in hand but not being watched. */
   turn() {
-    tone(880, 180, { vol: 0.1 })
+    tone(523, 110, { type: 'triangle', vol: 0.22 })
+    tone(659, 110, { type: 'triangle', vol: 0.22, delay: 0.1 })
+    tone(784, 340, { type: 'triangle', vol: 0.24, delay: 0.2 })
+  },
+  /** Softer follow-up when the player still hasn't acted. */
+  nudge() {
+    tone(659, 120, { type: 'triangle', vol: 0.16 })
+    tone(784, 260, { type: 'triangle', vol: 0.18, delay: 0.12 })
   },
   emote() {
     tone(500, 90, { type: 'sine', slide: 950, vol: 0.08 })

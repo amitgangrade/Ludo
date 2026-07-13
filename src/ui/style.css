@@ -685,24 +685,24 @@ body {
 }
 
 .die.rolling {
-  animation: dieShake 0.45s linear infinite;
+  animation: dieShake 0.32s linear infinite;
 }
 
 @keyframes dieShake {
   0% {
-    transform: rotate(0) translate(0, 0);
+    transform: rotate(0) translate(0, 0) scale(1);
   }
   25% {
-    transform: rotate(14deg) translate(2px, -3px);
+    transform: rotate(22deg) translate(3px, -5px) scale(1.08);
   }
   50% {
-    transform: rotate(-10deg) translate(-2px, 2px);
+    transform: rotate(-16deg) translate(-3px, 3px) scale(0.96);
   }
   75% {
-    transform: rotate(8deg) translate(1px, -1px);
+    transform: rotate(12deg) translate(2px, -2px) scale(1.05);
   }
   100% {
-    transform: rotate(0) translate(0, 0);
+    transform: rotate(0) translate(0, 0) scale(1);
   }
 }
 
